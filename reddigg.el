@@ -1485,8 +1485,12 @@ a fallback for older Org versions, fold it again if it was folded."
               (special-mode)
               (let ((inhibit-read-only t))
                 (erase-buffer)
-                (insert-image image)
-                (insert "\n" url "\n"))
+                ;; Slice into line-high rows so tall images scroll smoothly.
+                (insert-sliced-image
+                 image nil nil
+                 (max 1 (ceiling (cdr (image-size image t))
+                                 (frame-char-height))))
+                (insert url "\n"))
               (goto-char (point-min)))
             (pop-to-buffer "*reddigg-image*")))
     (promise-catch (lambda (reason)
